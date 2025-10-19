@@ -147,20 +147,6 @@ class AWS4Auth(httpx.Auth):
         # Requests, since it uses a case-insensitive dict to hold headers, this
         # is here just in case you duck type with a regular dict
         cano_headers_dict = {}
-        for hdr, val in headers.items():
-            hdr = hdr.strip().lower()
-            val = cls._amz_norm_whitespace(val).strip()
-            if (
-                hdr in include
-                or "*" in include
-                or (
-                    "x-amz-*" in include
-                    and hdr.startswith("x-amz-")
-                    and not hdr == "x-amz-client-context"
-                )
-            ):
-                vals = cano_headers_dict.setdefault(hdr, [])
-                vals.append(val)
         # Flatten cano_headers dict to string and generate signed_headers
         cano_headers = ""
         signed_headers_list = []
