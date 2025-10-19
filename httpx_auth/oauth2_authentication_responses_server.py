@@ -84,11 +84,8 @@ class OAuth2ResponseHandler(BaseHTTPRequestHandler):
         return parse_qs(urlparse(self.path).query)
 
     def send_html(self, html_content: str):
-        self.send_response(200)
-        self.send_header("Content-type", "text/html")
-        self.end_headers()
-        self.wfile.write(str.encode(html_content))
-        logger.debug("HTML content sent to client.")
+        """TODO: Implement this function"""
+        pass
 
     def success_page(self, text: str):
         return f"""<body onload="window.open('', '_self', ''); window.setTimeout(close, {self.server.grant_details.reception_success_display_time})" style="

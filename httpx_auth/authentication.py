@@ -840,16 +840,8 @@ class OktaImplicit(OAuth2Implicit):
         Usual parameters are:
         * prompt: none to avoid prompting the user if a session is already opened.
         """
-        authorization_server = kwargs.pop("authorization_server", None) or "default"
-        scopes = kwargs.pop("scope", None) or ["openid", "profile", "email"]
-        kwargs["scope"] = " ".join(scopes) if isinstance(scopes, list) else scopes
-        OAuth2Implicit.__init__(
-            self,
-            f"https://{instance}/oauth2/{authorization_server}/v1/authorize",
-            client_id=client_id,
-            nonce=kwargs.pop("nonce", None) or str(uuid.uuid4()),
-            **kwargs,
-        )
+        """TODO: Implement this function"""
+        pass
 
 
 class OktaImplicitIdToken(OAuth2Implicit):
