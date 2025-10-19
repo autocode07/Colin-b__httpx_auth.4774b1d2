@@ -214,23 +214,35 @@ class AWS4Auth(httpx.Auth):
         Perform percent quoting as needed.
         qs -- querystring
         """
-        safe_qs_amz_chars = "&=+"
-        safe_qs_unresvd = "-_.~"
-        qs = unquote(qs)
-        space = " "
-        qs = qs.split(space)[0]
-        qs = quote(qs, safe=safe_qs_amz_chars)
-        qs_items = {}
-        for name, vals in parse_qs(qs, keep_blank_values=True).items():
-            name = quote(name, safe=safe_qs_unresvd)
-            vals = [quote(val, safe=safe_qs_unresvd) for val in vals]
-            qs_items[name] = vals
-        qs_strings = []
-        for name, vals in qs_items.items():
-            for val in vals:
-                qs_strings.append("=".join([name, val]))
-        qs = "&".join(sorted(qs_strings))
-        return qs
+        if not qs:
+            return ""
+    
+        # Parse the query string manually to handle edge cases
+        params = []
+        if qs:
+            for param in qs.split('&'):
+                if '=' in param:
+                    key, value = param.split('=', 1)
+                else:
+                    key, value = param, ''
+                params.append((key, value))
+    
+        # AWS4 requires specific encoding: unreserved chars are A-Z, a-z, 0-9, -, ., _, ~
+        def aws_quote(s):
+            safe_chars = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789-._~'
+            return quote(s, safe=safe_chars)
+    
+        # Encode and sort parameters
+        encoded_params = []
+        for key, value in params:
+            encoded_key = aws_quote(key)
+            encoded_value = aws_quote(value)
+            encoded_params.append(f"{encoded_key}={encoded_value}")
+    
+        # Sort by encoded key name
+        encoded_params.sort()
+    
+        return '&'.join(encoded_params)
 
     @staticmethod
     def _amz_norm_whitespace(text):
